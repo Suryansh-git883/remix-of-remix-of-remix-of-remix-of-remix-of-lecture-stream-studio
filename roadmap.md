@@ -1,0 +1,19 @@
+- [x] Remove PDF Bank, rename site to My Studies with uploaded logo
+- [x] Improve the home page
+- [x] Add and verify a saved light/dark theme switch
+- [x] Move batches to their own page; redesign home without the batch list
+- [x] Keep the logo on a white background everywhere
+- [x] Batch search matches any words in any order
+- [x] Remove the theme switch (dark only)
+- [x] Enrolled batches (one-click), Study Live page, live classes removed from batch pages, menu drawer
+- [x] Correct live broadcast parameters and class status; show schedule loading failures with working retry
+- [ ] Verify successful live playback — blocked by source broadcast lookup failing on its own player too
+- [x] Investigate the reported mobile-hook error (not present in current source); correct HLS recovery, relay format detection and bounded link refresh; verify clear real-lecture playback near the start and end of a two-hour recording, with 13 regression tests passing.
+- [ ] Restore the Sale of Goods lecture (schedule 6ab0f2c3b052ede20b8cd435) — blocked: re-tried 15 Nov; the source copy is still locked (standard sample encryption: 16 clear bytes per sound frame, then locked blocks) and neither its list nor its player page provides the unlock key. The original is a protected DRM recording; the source's own player gets the same locked pieces.
+- [x] Access control from uploaded prompt: /cbxadmin team panel with names, key gate on site open, per-batch enforcement on every request, subadmins limited to their assigned batches, source addresses hidden from the browser.
+- [x] Full uploaded prompt: Firebase-only wiring, delegated /admin key access and main-admin oversight.
+- [x] Screenshot features: bulk keys, validity, labels, recorded amounts, key details, usage, reports and activation.
+- [x] Named study headers for delegated-admin-issued basic keys.
+- [x] Student-chosen PIN on first use with admin reset; verified admin panel, /admin sign-in and PIN flow in the browser.
+- [x] Check the remixed project's mobile hook (already correct; regression test passes), prepare Vercel deployment settings and a clean source ZIP; sign-in pages render without runtime errors. Authenticated batch access on the external deployment remains unverified without a valid key.
+- [x] Add Netlify build settings while preserving Lovable and Vercel; mobile-hook and routing tests pass, all three entry pages render without runtime errors, and remaining React namespace references are type-only. Actual Netlify deployment and authenticated content checks require the owner's Netlify environment variables and deployment.

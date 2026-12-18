@@ -1,0 +1,5 @@
+[{"capability":"frontend pages","source":"bolt","outcome":"migrate","status":"verified","next_action":""},
+{"capability":"aryavidya proxy (content)","source":"supabase edge fn","outcome":"server route","status":"verified","next_action":""},
+{"capability":"aryavidya player (video resolve)","source":"supabase edge fn","outcome":"server route","status":"verified","next_action":""},
+{"capability":"in-browser playback of PW lectures","source":"bunny-cdn testwave.cc","outcome":"direct + relay fallback","status":"pending","next_action":"video host blocks the test network; confirm in the live preview"},
+{"capability":"database/auth","source":"none","outcome":"n/a","status":"verified","next_action":""}]

@@ -1,0 +1,10 @@
+[build]
+  command = "bun run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  BUN_VERSION = "1.3.3"
+  # Installed tool binaries (e.g. esbuild) can coincidentally contain a short secret value.
+  # Only dependencies are skipped; the built site output is still scanned.
+  SECRETS_SCAN_OMIT_PATHS = "node_modules/**"
