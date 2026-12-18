@@ -187,12 +187,21 @@ async function serveNoteFiles(url: URL): Promise<Response> {
   const batchId = url.searchParams.get("batchId") || "";
   const subjectId = url.searchParams.get("subjectId") || "";
   const scheduleId = url.searchParams.get("scheduleId") || "";
-  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=300", ...corsHeaders } });
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", ...corsHeaders } });
   if (![batchId, subjectId, scheduleId].every((v) => ID_RE.test(v))) return json({ success: false, error: "Invalid ids" }, 400);
   const res = await upstream(`v1/batches/${batchId}/subject/${subjectId}/schedule/${scheduleId}/schedule-details`, "", "GET", undefined);
   if (refused(res.status)) return json({ success: false, error: SOURCE_BLOCKED_MSG, code: "SOURCE_BLOCKED" }, 502);
-  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return json({ success: false, error: "Could not load attachments from the source. Please retry.", code: "FILE_LOOKUP_FAILED" }, 502);
+  const data = await res.json().catch(() => null);
+  if (data?.success !== true || !data.data || typeof data.data !== "object" || Array.isArray(data.data)) {
+    return json({ success: false, error: "Could not load attachments from the source. Please retry.", code: "FILE_LOOKUP_FAILED" }, 502);
+  }
   const files = noteFilesOf(data?.data);
+  const groups = Array.isArray(data.data.homeworkIds) ? data.data.homeworkIds : [];
+  const attachmentCount = groups.reduce((n, hw) => n + (Array.isArray(hw?.attachmentIds) ? hw.attachmentIds.length : 0), 0);
+  if (files.length < attachmentCount) {
+    return json({ success: false, error: "The source lists these files but has not provided their download links. Please retry later.", code: "FILE_LINKS_UNAVAILABLE" }, 502);
+  }
   const out = [];
   for (const f of files) {
     const signed = await signedMediaUrl(f.url);

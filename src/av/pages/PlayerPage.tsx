@@ -465,15 +465,19 @@ export function PlayerPage() {
 
   // Slides & class notes attached to this lecture
   const [slides, setSlides] = useState<NoteFile[] | null>(null);
+  const [slidesError, setSlidesError] = useState<string | null>(null);
+  const [slidesRetry, setSlidesRetry] = useState(0);
   useEffect(() => {
+    setSlides(null);
+    setSlidesError(null);
     if (!params.video_id || !params.batch_id || !params.subject_id_original) { setSlides([]); return; }
     let off = false;
     fetchNoteFiles(params.batch_id, params.subject_id_original, params.video_id)
       .then((f) => { if (!off) setSlides(f); })
-      .catch(() => { if (!off) setSlides([]); });
+      .catch((e) => { if (!off) setSlidesError(e instanceof Error ? e.message : "Could not load lecture material."); });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.video_id, params.batch_id, params.subject_id_original]);
+  }, [params.video_id, params.batch_id, params.subject_id_original, slidesRetry]);
 
   const showFlash = (text: string, icon?: string) => setFlash({ key: Date.now(), text, icon });
 
@@ -760,6 +764,13 @@ export function PlayerPage() {
           </button>
         )}
       </div>
+
+      {slidesError && (
+        <div className="shell mb-4 flex flex-wrap items-center gap-3 text-sm">
+          <p role="status" className="text-signal">Slides & class notes: {slidesError}</p>
+          <button className="shrink-0 text-bone underline" onClick={() => setSlidesRetry((n) => n + 1)}>Retry files</button>
+        </div>
+      )}
 
       <div className={`shell grid gap-6 pb-10 ${hasSlides && panel ? "xl:grid-cols-[minmax(0,1fr)_380px]" : ""}`}>
         <div className="min-w-0">

@@ -17,3 +17,5 @@
 - [x] Student-chosen PIN on first use with admin reset; verified admin panel, /admin sign-in and PIN flow in the browser.
 - [x] Check the remixed project's mobile hook (already correct; regression test passes), prepare Vercel deployment settings and a clean source ZIP; sign-in pages render without runtime errors. Authenticated batch access on the external deployment remains unverified without a valid key.
 - [x] Add Netlify build settings while preserving Lovable and Vercel; mobile-hook and routing tests pass, all three entry pages render without runtime errors, and remaining React namespace references are type-only. Actual Netlify deployment and authenticated content checks require the owner's Netlify environment variables and deployment.
+- [x] Correct misleading unavailable-file states across notes, practice sheets, bulk downloads and lecture material; 20 focused tests pass and all four flows checked in the browser with simulated responses. Actual missing file downloads are not restored.
+- [ ] Restore actual missing file links — waiting for valid links from the source for the requested batch; its schedule response currently contains empty storage keys.

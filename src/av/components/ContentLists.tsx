@@ -92,21 +92,27 @@ function NoteGroup({ note, index, batchId, batchSubjectId, kind }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [files, setFiles] = useState<NoteFile[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
   const listed = attachmentsOf(note);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     let done = false;
+    let cancelled = false;
+    setFiles(null);
+    setErr(null);
     const load = () => {
       if (done) return;
       done = true;
-      fetchNoteFiles(batchId, batchSubjectId, note._id).then(setFiles).catch((e) => setErr(e?.message || "Could not load files"));
+      fetchNoteFiles(batchId, batchSubjectId, note._id)
+        .then((result) => { if (!cancelled) setFiles(result); })
+        .catch((e) => { if (!cancelled) setErr(e?.message || "Could not load files"); });
     };
     const io = new IntersectionObserver((es) => { if (es[0]?.isIntersecting) { load(); io.disconnect(); } }, { rootMargin: "300px 0px" });
     io.observe(el);
-    return () => io.disconnect();
-  }, [note._id, batchId, batchSubjectId]);
+    return () => { cancelled = true; io.disconnect(); };
+  }, [note._id, batchId, batchSubjectId, retry]);
 
   const rows = listed.length ? listed : (files || []).map((f) => ({ id: f.id, name: f.name, title: f.title, kind: f.kind }));
   const date = formatDate(note.date || note.startTime);
@@ -118,6 +124,7 @@ function NoteGroup({ note, index, batchId, batchSubjectId, kind }) {
           <div className="flex items-center gap-4 px-4 py-5 sm:px-6">
             <FileIcon />
             <p className="flex-1 text-sm text-muted-foreground">{files ? "No file attached to this entry." : err || "Loading files…"}</p>
+            {err && <button className="shrink-0 text-sm underline" onClick={() => setRetry((r) => r + 1)}>Retry files</button>}
           </div>
         )}
         {rows.map((r, j) => {
@@ -137,7 +144,10 @@ function NoteGroup({ note, index, batchId, batchSubjectId, kind }) {
               ) : files ? (
                 <span className="text-xs text-muted-foreground">Not available</span>
               ) : err ? (
-                <span className="text-xs text-signal">{err}</span>
+                <div className="flex max-w-sm flex-col items-start gap-2 text-xs sm:items-end">
+                  <span role="status" className="text-signal">{err}</span>
+                  <button className="underline" onClick={() => setRetry((r) => r + 1)}>Retry files</button>
+                </div>
               ) : (
                 <span className="inline-flex h-10 items-center gap-2 px-3 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Preparing</span>
               )}
@@ -154,7 +164,7 @@ export async function downloadAll(items: NoteItem[], batchId: string, batchSubje
   let done = 0;
   const all: NoteFile[] = [];
   for (const n of items) {
-    try { all.push(...(await fetchNoteFiles(batchId, batchSubjectId, n._id))); } catch { /* skip */ }
+    all.push(...(await fetchNoteFiles(batchId, batchSubjectId, n._id)));
   }
   for (const f of all) {
     saveFile(f.download, f.name);

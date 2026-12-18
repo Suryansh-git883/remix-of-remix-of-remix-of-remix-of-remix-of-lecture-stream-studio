@@ -16,6 +16,7 @@ export function TopicPage({ batchId, batchSubjectId, topicId }: { batchId: strin
   const [page, setPage] = useState(1);
   const [retryKey, setRetryKey] = useState(0);
   const [bulk, setBulk] = useState<string | null>(null);
+  const [bulkError, setBulkError] = useState<string | null>(null);
 
   const title = route.query.get("title") || "Topic";
   const subject = route.query.get("subject");
@@ -31,9 +32,16 @@ export function TopicPage({ batchId, batchSubjectId, topicId }: { batchId: strin
 
   const bulkDownload = async () => {
     if (!data || data.kind === "lectures") return;
+    setBulkError(null);
     setBulk("Preparing…");
-    const n = await downloadAll(data.items as NoteItem[], batchId, batchSubjectId, (d, t) => setBulk(`Saving ${d} of ${t}`));
-    setBulk(n ? `Saved ${n} file${n === 1 ? "" : "s"}` : "No files to save");
+    try {
+      const n = await downloadAll(data.items as NoteItem[], batchId, batchSubjectId, (d, t) => setBulk(`Saving ${d} of ${t}`));
+      setBulk(n ? `Saved ${n} file${n === 1 ? "" : "s"}` : "No files to save");
+    } catch (e) {
+      setBulkError(e instanceof Error ? e.message : "Could not prepare downloads. Please retry.");
+      setBulk(null);
+      return;
+    }
     setTimeout(() => setBulk(null), 2600);
   };
 
@@ -68,6 +76,7 @@ export function TopicPage({ batchId, batchSubjectId, topicId }: { batchId: strin
         </div>
       </PageHeader>
       <div key={tab} className="shell page-enter">
+        {bulkError && data?.kind !== "lectures" && <p role="alert" className="mb-4 text-sm text-signal">{bulkError}</p>}
         {loading && <div className="-mx-[clamp(1rem,0.6rem+2vw,2.5rem)]"><Loading label={`Loading ${tab}`} variant={tab === "lectures" ? "grid" : "list"} /></div>}
         {error && <ErrorState message={error} onRetry={() => setRetryKey((k) => k + 1)} />}
         {data && data.kind === "lectures" && (data.items.length === 0

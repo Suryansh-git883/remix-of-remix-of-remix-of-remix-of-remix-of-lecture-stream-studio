@@ -462,7 +462,10 @@ export function fetchNoteFiles(batchId: string, subjectId: string, scheduleId: s
     const res = await fetch(`${PROXY_BASE}/note-files?${params}`, { headers: DEFAULT_HEADERS });
     if (!res.ok) throw await requestError(res, `Files failed`);
     const json = await res.json();
-    return (json.files ?? []) as NoteFile[];
+    if (json.success !== true || !Array.isArray(json.files)) throw new Error("Could not load files. Please retry.");
+    // Missing links and empty results must not be remembered for the rest of the session.
+    if (json.files.length === 0) noteFileCache.delete(key);
+    return json.files as NoteFile[];
   })();
   noteFileCache.set(key, p);
   p.catch(() => noteFileCache.delete(key));
