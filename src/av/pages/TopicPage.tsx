@@ -37,8 +37,8 @@ export function TopicPage({ batchId, batchSubjectId, topicId }: { batchId: strin
     try {
       const n = await downloadAll(data.items as NoteItem[], batchId, batchSubjectId, (d, t) => setBulk(`Saving ${d} of ${t}`));
       setBulk(n ? `Saved ${n} file${n === 1 ? "" : "s"}` : "No files to save");
-    } catch (e) {
-      setBulkError(e instanceof Error ? e.message : "Could not prepare downloads. Please retry.");
+    } catch {
+      setBulkError("Not available");
       setBulk(null);
       return;
     }

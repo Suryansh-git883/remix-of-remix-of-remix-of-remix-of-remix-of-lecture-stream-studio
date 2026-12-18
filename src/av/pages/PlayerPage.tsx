@@ -767,7 +767,7 @@ export function PlayerPage() {
 
       {slidesError && (
         <div className="shell mb-4 flex flex-wrap items-center gap-3 text-sm">
-          <p role="status" className="text-signal">Slides & class notes: {slidesError}</p>
+          <p role="status" className="text-signal">Slides & class notes: Not available</p>
           <button className="shrink-0 text-bone underline" onClick={() => setSlidesRetry((n) => n + 1)}>Retry files</button>
         </div>
       )}
