@@ -123,7 +123,7 @@ function NoteGroup({ note, index, batchId, batchSubjectId, kind }) {
         {rows.length === 0 && (
           <div className="flex items-center gap-4 px-4 py-5 sm:px-6">
             <FileIcon />
-            <p className="flex-1 text-sm text-muted-foreground">{files ? "No file attached to this entry." : err || "Loading files…"}</p>
+            <p className="flex-1 text-sm text-muted-foreground">{files ? "No file attached to this entry." : err ? "Not available" : "Loading files…"}</p>
             {err && <button className="shrink-0 text-sm underline" onClick={() => setRetry((r) => r + 1)}>Retry files</button>}
           </div>
         )}
@@ -145,7 +145,7 @@ function NoteGroup({ note, index, batchId, batchSubjectId, kind }) {
                 <span className="text-xs text-muted-foreground">Not available</span>
               ) : err ? (
                 <div className="flex max-w-sm flex-col items-start gap-2 text-xs sm:items-end">
-                  <span role="status" className="text-signal">{err}</span>
+                  <span role="status" className="text-muted-foreground">Not available</span>
                   <button className="underline" onClick={() => setRetry((r) => r + 1)}>Retry files</button>
                 </div>
               ) : (
