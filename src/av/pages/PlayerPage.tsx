@@ -806,7 +806,7 @@ export function PlayerPage() {
                 />
               ) : (
                 <>
-                  <video ref={videoRef} poster={params.poster} playsInline autoPlay className="h-full w-full bg-ink" onDoubleClick={(e) => { if (!window.matchMedia("(pointer: coarse)").matches) toggleFullscreen(); }} />
+                  <video ref={videoRef} poster={params.poster} playsInline autoPlay controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} className="h-full w-full bg-ink" onDoubleClick={(e) => { if (!window.matchMedia("(pointer: coarse)").matches) toggleFullscreen(); }} />
                   {/* click surface */}
                   <div className="absolute inset-0" onClick={onSurfaceClick} onDoubleClick={() => { if (!window.matchMedia("(pointer: coarse)").matches) toggleFullscreen(); }} />
 

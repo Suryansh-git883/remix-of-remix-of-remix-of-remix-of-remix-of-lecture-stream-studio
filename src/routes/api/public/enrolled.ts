@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { accessFor, hashKey, keyFromCookie } from "@/server/access";
+import { holdsBatch } from "@/lib/key-policy";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/api/public/enrolled")({
         if (!o) return json({ error: "No access." }, 401);
         const f = await import("@/server/firebase");
         const doc = await f.getDoc(`enrolled/${o.id}`);
-        const list = ((doc?.["list"] as z.infer<typeof item>[] | undefined) ?? []).filter((b) => o.batches.includes(b.batch_id));
+        const list = ((doc?.["list"] as z.infer<typeof item>[] | undefined) ?? []).filter((b) => holdsBatch(o.batches, b.batch_id));
         return json({ list });
       },
       PUT: async ({ request }) => {
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/api/public/enrolled")({
         if (!o) return json({ error: "No access." }, 401);
         const parsed = z.object({ list: z.array(item).max(200) }).safeParse(await request.json().catch(() => null));
         if (!parsed.success) return json({ error: "Invalid list." }, 400);
-        const list = parsed.data.list.filter((b) => o.batches.includes(b.batch_id));
+        const list = parsed.data.list.filter((b) => holdsBatch(o.batches, b.batch_id));
         const f = await import("@/server/firebase");
         await f.setDoc(`enrolled/${o.id}`, { list, updatedAt: new Date().toISOString() });
         return json({ ok: true });

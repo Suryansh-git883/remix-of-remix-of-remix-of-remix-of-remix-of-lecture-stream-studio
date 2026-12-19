@@ -59,3 +59,5 @@ use the editor.
 - Logos are real files in public/, not CDN asset pointers. Why: /__l5e/ paths break on the owner's Vercel deploy.
 - Pages show the proxy's JSON error text (requestError); source 403/429 → SOURCE_BLOCKED 502. Why: tells a locked batch from a blocked host.
 - Select Nitro's Netlify/Vercel preset only on that host; preserve Lovable's target. Why: host-specific server output.
+- A key that unlocks every batch stores batchIds ["*"] (ALL_BATCHES in src/lib/key-policy.ts); every batch check goes through holdsBatch. Why: storing 20k+ ids per key exceeds document limits and would miss new batches.
+- Every server response gets hardening headers in src/server.ts via src/server/security-headers.ts (frame-ancestors keeps the editor preview allowed), and the student portal installs src/av/lib/contentGuard.ts (no copy/right-click/devtools shortcuts; form fields stay usable). Why: user asked for maximum anti-copy protection; the guard is only a deterrent, server checks remain the real lock.

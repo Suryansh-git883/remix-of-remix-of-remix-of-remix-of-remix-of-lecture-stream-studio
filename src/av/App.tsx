@@ -15,9 +15,11 @@ import { CursorRing, ScrollProgress } from "@/av/components/motion";
 import { KeyGate } from "@/av/components/KeyGate";
 import { ACCESS_LOST_EVENT, checkAccess } from "@/av/lib/siteAccess";
 import { useEffect, useState } from "react";
+import { installContentGuard } from "@/av/lib/contentGuard";
 
 function App() {
   const [access, setAccess] = useState<"checking" | "locked" | "lost" | "open">("checking");
+  useEffect(() => installContentGuard(), []);
   useEffect(() => {
     checkAccess().then((s) => setAccess(s.ok ? "open" : "locked")).catch(() => setAccess("locked"));
     const lost = () => setAccess("lost");

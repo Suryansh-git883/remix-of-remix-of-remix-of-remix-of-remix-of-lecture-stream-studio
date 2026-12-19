@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { listActivity, updateKey, type TeamBatch } from "@/lib/team.functions";
 import { BatchPicker, type PickedBatch } from "./BatchPicker";
+import { ALL_BATCHES } from "@/lib/key-policy";
 import { errText, Field, input, primaryBtn, quietBtn, type KeyRow } from "./shared";
 
 type Activity = Awaited<ReturnType<typeof listActivity>>[number];
@@ -12,7 +13,7 @@ export function KeyDetails({ k, batches, isMain, onClose, onSaved }: { k: KeyRow
   const [label, setLabel] = useState(k.label);
   const [amount, setAmount] = useState(String(k.amount || ""));
   const [validity, setValidity] = useState("keep");
-  const [picked, setPicked] = useState<PickedBatch[]>(k.batchIds.map((id) => ({ id, name: names[id] || id })));
+  const [picked, setPicked] = useState<PickedBatch[]>(k.batchIds.map((id) => ({ id, name: id === ALL_BATCHES ? "All batches" : names[id] || id })));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [log, setLog] = useState<Activity[] | null>(null);
@@ -50,7 +51,7 @@ export function KeyDetails({ k, batches, isMain, onClose, onSaved }: { k: KeyRow
           <Field label="Label"><input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={100} className={input} /></Field>
           <Field label="Amount paid (₹)"><input type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} className={input} /></Field>
           <Field label="Validity"><select value={validity} onChange={(e) => setValidity(e.target.value)} className={input}><option value="keep">Keep as is</option><option value="">Unlimited</option><option value="7">7 days from now</option><option value="30">30 days from now</option><option value="90">3 months from now</option><option value="365">1 year from now</option></select></Field>
-          <div className="sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">Batches</span><BatchPicker batches={batches} value={picked} onChange={setPicked} /></div>
+          <div className="sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">Batches</span><BatchPicker batches={batches} value={picked} onChange={setPicked} allowAll={isMain} /></div>
         </div>
         {!isMain && <p className="mt-3 text-xs text-muted-foreground">You can choose only your assigned batches.</p>}
         {msg && <p role="alert" className="mt-3 text-sm text-signal">{msg}</p>}

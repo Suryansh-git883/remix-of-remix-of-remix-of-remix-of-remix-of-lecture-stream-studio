@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Check, Copy, KeyRound, Loader2, Search } from "lucide-react";
 import { createKey, deleteKey, resetKeyDevices, resetKeyPin, setKeyRevoked, type TeamBatch } from "@/lib/team.functions";
-import { KEY_THEMES, type KeyKind, type KeyTheme } from "@/lib/key-policy";
+import { ALL_BATCHES, batchCountLabel, KEY_THEMES, type KeyKind, type KeyTheme } from "@/lib/key-policy";
 import { BatchPicker, type PickedBatch } from "./BatchPicker";
 import { Card, errText, Field, input, KindChip, keyStatus, primaryBtn, quietBtn, rupees, StatusChip, type KeyRow } from "./shared";
 import { KeyDetails } from "./KeyDetails";
@@ -47,9 +47,9 @@ export function KeysTab({ rows, batches, isMain, myName, reload, more, loadMore 
                   </div>
                   <div className="flex flex-wrap justify-end gap-1.5"><KindChip kind={k.kind} /><StatusChip k={k} /></div>
                 </div>
-                <p className="mt-2 line-clamp-2 text-xs text-bone-3">{k.batchIds.map((id) => names[id] || id).join(", ")}</p>
+                <p className="mt-2 line-clamp-2 text-xs text-bone-3">{k.batchIds.includes(ALL_BATCHES) ? "All batches" : k.batchIds.map((id) => names[id] || id).join(", ")}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {isMain && `By ${k.createdBy} · `}{k.batchIds.length} batch{k.batchIds.length === 1 ? "" : "es"} · {k.devices}/2 devices · {k.amount ? rupees(k.amount) : "No amount"} · {k.expiresAt ? `till ${new Date(k.expiresAt).toLocaleDateString()}` : "No expiry"}{k.kind === "basic" && (k.hasPin ? " · PIN set" : " · No PIN yet")}
+                  {isMain && `By ${k.createdBy} · `}{batchCountLabel(k.batchIds)} · {k.devices}/2 devices · {k.amount ? rupees(k.amount) : "No amount"} · {k.expiresAt ? `till ${new Date(k.expiresAt).toLocaleDateString()}` : "No expiry"}{k.kind === "basic" && (k.hasPin ? " · PIN set" : " · No PIN yet")}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button onClick={() => setOpen(k)} className={quietBtn}>Details</button>
@@ -117,7 +117,7 @@ function GenerateForm({ batches, isMain, myName, onCreated }: { batches: TeamBat
           <span className="mb-1.5 block text-sm font-semibold">Theme</span>
           <div className="flex flex-wrap gap-2">{KEY_THEMES.map((t) => <button key={t} type="button" onClick={() => setTheme(t)} aria-pressed={theme === t} className={`h-8 rounded-full px-3 text-xs font-semibold capitalize hairline ${theme === t ? "bg-signal text-primary-foreground" : "bg-surface-2 text-bone-3"}`}>{t}</button>)}</div>
         </div>
-        <div className="sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">Batches</span><BatchPicker batches={batches} value={picked} onChange={setPicked} /></div>
+        <div className="sm:col-span-2"><span className="mb-1.5 block text-sm font-semibold">Batches</span><BatchPicker batches={batches} value={picked} onChange={setPicked} allowAll={isMain} /></div>
         {msg && <p role="alert" className="text-sm text-signal sm:col-span-2">{msg}</p>}
         <div className="sm:col-span-2"><button type="submit" disabled={busy} className={primaryBtn}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}{kind === "admin" ? "Generate admin key" : `Generate ${count} basic key${count === 1 ? "" : "s"}`}</button></div>
       </form>

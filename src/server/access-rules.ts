@@ -1,4 +1,6 @@
 // Pure rules for which batches a request touches and whether a key may see them.
+import { holdsBatch } from "@/lib/key-policy";
+
 const ID = /^[A-Za-z0-9_-]{6,40}$/;
 
 /** Every batch id named in an upstream path (…/batches/<id>/…) or in batchId/batch_id query params. */
@@ -11,7 +13,7 @@ export function batchIdsInRequest(path: string, params: URLSearchParams): string
 
 /** A request is allowed only when every batch it names is one the key unlocks. */
 export function batchesAllowed(allowed: readonly string[], ids: readonly string[]): boolean {
-  return ids.every((id) => ID.test(id) && allowed.includes(id));
+  return ids.every((id) => ID.test(id) && holdsBatch(allowed, id));
 }
 
 /** Keeps only unlocked batches in the batch index, whatever shape it arrives in. */
@@ -26,7 +28,7 @@ export function filterBatchIndex(text: string, allowed: readonly string[]): stri
     list.filter((b) => {
       const item = b as { batch_id?: unknown; _id?: unknown } | null;
       const id = item?.batch_id ?? item?._id;
-      return typeof id === "string" && allowed.includes(id);
+      return typeof id === "string" && holdsBatch(allowed, id);
     });
   if (Array.isArray(data)) return JSON.stringify({ batches: keep(data) });
   const obj = data as { batches?: unknown; data?: unknown } | null;

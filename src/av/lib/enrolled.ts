@@ -1,6 +1,7 @@
 // Enrolled batches, saved in Firebase per access key (via /api/public/enrolled); localStorage is only a fast local cache.
 import { useSyncExternalStore } from "react";
 import { allowedBatchIds } from "./siteAccess";
+import { holdsBatch } from "@/lib/key-policy";
 
 export interface EnrolledBatch { batch_id: string; name: string; photo?: string; exam?: string; language?: string; byName?: string; start_date?: string; class?: string; }
 
@@ -15,7 +16,7 @@ function read(): EnrolledBatch[] {
   if (!Array.isArray(cache)) cache = [];
   // Hide saved batches the current key no longer unlocks.
   const allowed = allowedBatchIds();
-  if (allowed) cache = cache.filter((b) => allowed.includes(b.batch_id));
+  if (allowed) cache = cache.filter((b) => holdsBatch(allowed, b.batch_id));
   return cache;
 }
 function write(list: EnrolledBatch[]) {

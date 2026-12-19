@@ -1,6 +1,6 @@
 // Checks the visitor's access key (kept in an HttpOnly cookie) and returns the batches it unlocks.
 import { normalizeKey } from "./access-rules";
-import { keyIsActive, studyName } from "@/lib/key-policy";
+import { holdsBatch, keyIsActive, studyName } from "@/lib/key-policy";
 
 export const ACCESS_COOKIE = "ms_access";
 export const DEVICE_COOKIE = "ms_dev";
@@ -115,13 +115,13 @@ async function effectiveBatches(hash: string): Promise<{ id: string; batches: st
     const parent = await f.getDoc(`accessKeys/${creator.slice(10)}`);
     if (!parent || parent["kind"] !== "admin" || parent["createdBy"] !== "passcode-admin" || !keyIsActive(parent) || key["kind"] === "admin") return null;
     const held = (parent["batchIds"] as string[] | undefined) ?? [];
-    return { ...base, siteName: studyName(creator, String(parent["holderName"] || "")), batches: batchIds.filter((id) => held.includes(id)) };
+    return { ...base, siteName: studyName(creator, String(parent["holderName"] || "")), batches: batchIds.filter((id) => holdsBatch(held, id)) };
   }
   if (role === "admin") return { ...base, batches: batchIds };
   if (role === "subadmin") {
-    const held = new Set((((await f.getDoc(`subadminBatches/${creator}`))?.["batches"] as { id: string }[] | undefined) ?? []).map((b) => b.id));
+    const held = (((await f.getDoc(`subadminBatches/${creator}`))?.["batches"] as { id: string }[] | undefined) ?? []).map((b) => b.id);
     const profile = await f.getDoc(`users/${creator}`);
-    return { ...base, siteName: studyName(creator, String(profile?.["displayName"] || "")), batches: batchIds.filter((id) => held.has(id)) };
+    return { ...base, siteName: studyName(creator, String(profile?.["displayName"] || "")), batches: batchIds.filter((id) => holdsBatch(held, id)) };
   }
   return null;
 }

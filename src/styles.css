@@ -349,3 +349,20 @@
     transform: none !important;
   }
 }
+
+/* Content guard (src/av/lib/contentGuard.ts): no text selection outside form fields,
+   page hidden while Print Screen is pressed and when printing. */
+html.content-guard body {
+  user-select: none;
+}
+html.content-guard :is(input, textarea, select, [contenteditable="true"]) {
+  user-select: text;
+}
+html.guard-hide body {
+  visibility: hidden;
+}
+@media print {
+  html.content-guard body {
+    display: none;
+  }
+}

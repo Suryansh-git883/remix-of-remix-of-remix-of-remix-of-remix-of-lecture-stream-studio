@@ -9,8 +9,24 @@ export function keyIsActive(key: { revoked?: unknown; expiresAt?: unknown; [fiel
   return Number.isFinite(expiry) && expiry > now;
 }
 
+/** Stored in batchIds when a key unlocks every batch; only the main admin may grant it. */
+export const ALL_BATCHES = "*";
+
+/** True when a batch list (a key's or an admin's) includes this batch, directly or through ALL_BATCHES. */
+export function holdsBatch(held: readonly string[], id: string): boolean {
+  return held.includes(ALL_BATCHES) || held.includes(id);
+}
+
+/** "All batches", "1 batch" or "N batches" for a stored batch list. */
+export function batchCountLabel(ids: readonly string[]): string {
+  if (ids.includes(ALL_BATCHES)) return "All batches";
+  return `${ids.length} batch${ids.length === 1 ? "" : "es"}`;
+}
+
 export function canIssueKey(role: "admin" | "subadmin", kind: KeyKind, requested: readonly string[], held: readonly string[]): boolean {
-  return requested.length > 0 && (role === "admin" || (kind === "basic" && requested.every((id) => held.includes(id))));
+  if (requested.length === 0) return false;
+  if (role === "admin") return true;
+  return kind === "basic" && requested.every((id) => id !== ALL_BATCHES && holdsBatch(held, id));
 }
 
 export function studyName(createdBy: string, parentName?: string): string {

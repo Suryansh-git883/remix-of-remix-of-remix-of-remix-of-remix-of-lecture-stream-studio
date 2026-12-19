@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { summarizeKeys } from "@/lib/key-policy";
+import { batchCountLabel, summarizeKeys } from "@/lib/key-policy";
 import { Card, rupees, StatusChip, type KeyRow } from "./shared";
 
 /** Main admin's view of each delegated admin and the basic keys they issued. */
@@ -23,7 +23,7 @@ export function AdminsTab({ rows, onOpenKeys }: { rows: KeyRow[]; onOpenKeys: ()
           <li key={a.id} className="rounded-2xl bg-surface-2/60 p-4 hairline">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><p className="truncate font-semibold">{a.holderName}</p><StatusChip k={a} /></div>
             <p className="mt-1 text-xs text-bone-3">{sum.total} keys made · {rupees(sum.revenue)} collected · {sum.activationRate}% activated · {sum.activeNow} active now</p>
-            <p className="mt-1 text-xs text-muted-foreground">{a.batchIds.length} batch{a.batchIds.length === 1 ? "" : "es"} · paid {rupees(a.amount)} · {a.lastUsedAt ? `last seen ${new Date(a.lastUsedAt).toLocaleDateString()}` : "not signed in yet"}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{batchCountLabel(a.batchIds)} · paid {rupees(a.amount)} · {a.lastUsedAt ? `last seen ${new Date(a.lastUsedAt).toLocaleDateString()}` : "not signed in yet"}</p>
           </li>
         ))}
       </ul>

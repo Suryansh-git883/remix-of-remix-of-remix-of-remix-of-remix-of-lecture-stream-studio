@@ -2,7 +2,7 @@
 // on the server; Firestore itself is closed to browsers.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { canIssueKey, keyIsActive, KEY_THEMES } from "./key-policy";
+import { ALL_BATCHES, canIssueKey, holdsBatch, keyIsActive, KEY_THEMES } from "./key-policy";
 import { requireTeamAccess as requireFirebaseAuth } from "@/lib/firebase-auth";
 
 const BATCH_INDEX = "https://semfy-gros.github.io/batches/batcha.json";
@@ -14,6 +14,12 @@ export interface TeamBatch { id: string; name: string; exam: string; byName: str
 
 const db = () => import("@/server/firebase");
 const ID = /^[A-Za-z0-9_-]{6,128}$/;
+/** A batch id, or ALL_BATCHES ("*"). */
+const BATCH_ID = /^(\*|[A-Za-z0-9_-]{6,40})$/;
+/** "All batches" replaces any individual picks; otherwise the unique ids. */
+function onlyAllOrIds(ids: string[]): string[] {
+  return ids.includes(ALL_BATCHES) ? [ALL_BATCHES] : [...new Set(ids)];
+}
 
 async function roleOf(uid: string): Promise<Role> {
   if (uid === "passcode-admin") return "admin";
@@ -81,8 +87,8 @@ export const listTeamBatches = createServerFn({ method: "GET" })
       start_date: String(b["start_date"] ?? ""),
     })).filter((b) => b.id);
     if (role === "subadmin") {
-      const mine = new Set((await subadminBatches(ctx.userId)).map((b) => b.id));
-      list = list.filter((b) => mine.has(b.id));
+      const mine = (await subadminBatches(ctx.userId)).map((b) => b.id);
+      list = list.filter((b) => holdsBatch(mine, b.id));
     }
     return list;
   });
@@ -128,7 +134,7 @@ export const listKeys = createServerFn({ method: "GET" })
 export const createKey = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
   .inputValidator((d: unknown) => z.object({
-    holderName: z.string().trim().min(1).max(80), batchIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{6,40}$/)).min(1).max(200),
+    holderName: z.string().trim().min(1).max(80), batchIds: z.array(z.string().regex(BATCH_ID)).min(1).max(500),
     kind: z.enum(["basic", "admin"]).default("basic"), count: z.number().int().min(1).max(50).default(1),
     validityDays: z.number().int().min(1).max(3650).nullable().default(null),
     label: z.string().trim().max(100).default(""), amount: z.number().min(0).max(1_000_000).default(0),
@@ -138,7 +144,7 @@ export const createKey = createServerFn({ method: "POST" })
     const ctx = context as Ctx;
     const role = await roleOf(ctx.userId);
     if (!role) throw new Error("No access.");
-    const batchIds = [...new Set(data.batchIds)];
+    const batchIds = onlyAllOrIds(data.batchIds);
     const held = (await subadminBatches(ctx.userId)).map((b) => b.id);
     if (!canIssueKey(role, data.kind, batchIds, held)) throw new Error("You can only create basic keys for your assigned batches.");
     const { generateKey } = await import("@/server/access-rules");
@@ -166,7 +172,7 @@ export const updateKey = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
   .inputValidator((d: unknown) => z.object({
     id: z.string().regex(ID), holderName: z.string().trim().min(1).max(80), label: z.string().max(100),
-    batchIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{6,40}$/)).min(1).max(200), amount: z.number().min(0).max(1_000_000),
+    batchIds: z.array(z.string().regex(BATCH_ID)).min(1).max(500), amount: z.number().min(0).max(1_000_000),
     validityDays: z.number().int().min(1).max(3650).nullable().optional(),
   }).parse(d))
   .handler(async ({ context, data }) => {
@@ -174,7 +180,8 @@ export const updateKey = createServerFn({ method: "POST" })
     const { role } = await canManageKey(ctx, data.id);
     const held = (await subadminBatches(ctx.userId)).map((b) => b.id);
     if (!canIssueKey(role, "basic", data.batchIds, held)) throw new Error("Choose only your assigned batches.");
-    const { id, validityDays, ...fields } = data;
+    const { id, validityDays, ...rest } = data;
+    const fields = { ...rest, batchIds: onlyAllOrIds(data.batchIds) };
     await (await db()).mergeDoc(`accessKeys/${id}`, { ...fields, ...(validityDays !== undefined ? { expiresAt: validityDays === null ? null : new Date(Date.now() + validityDays * 86_400_000).toISOString() } : {}) });
     await audit(ctx, "Updated key", id, data.holderName);
     return { ok: true };
