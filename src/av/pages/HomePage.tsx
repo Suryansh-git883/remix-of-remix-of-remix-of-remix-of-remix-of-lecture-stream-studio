@@ -5,6 +5,7 @@ import { useAsync } from "@/av/lib/useAsync";
 import { useNavigate } from "@/av/lib/router";
 import { fetchBatches } from "@/av/lib/api";
 import { prettyExam } from "@/av/components/BatchCard";
+import { StudyOrbit } from "@/av/components/StudyOrbit";
 import { CountUp, Reveal, useMagnetic, useTilt, tiltStyle } from "@/av/components/motion";
 
 const FEATURES = [
@@ -48,7 +49,6 @@ export function HomePage() {
   const [q, setQ] = useState("");
   const cta = useMagnetic<HTMLButtonElement>(0.25);
   const endCta = useMagnetic<HTMLButtonElement>(0.2);
-  const plate = useTilt<HTMLDivElement>(7);
   const { data } = useAsync(() => fetchBatches(), []);
 
   const { topExams, examCount, langCount } = useMemo(() => {
@@ -88,27 +88,8 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Formula wall — big typographic glyphs per subject */}
-        <div className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[28px] bg-line lg:grid-cols-4" style={{ animation: "av-pop 900ms 500ms both" }}>
-          {[
-            ["∫", "Maths", "dx"],
-            ["ψ", "Physics", "ħω"],
-            ["⌬", "Chemistry", "C₆H₆"],
-            ["∞", "Everything else", "UPSC · SSC · CA"],
-          ].map(([g, name, sub], i) => (
-            <button key={name} onClick={() => nav("/batches")} className="group relative flex aspect-square flex-col justify-between overflow-hidden bg-background p-5 text-left transition-colors duration-500 hover:bg-surface sm:p-7" style={{ animation: `av-fade 700ms ${650 + i * 120}ms both` }}>
-              <span className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                <ArrowUpRight className="h-4 w-4 transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal" />
-              </span>
-              <span aria-hidden className="pointer-events-none absolute -right-4 -bottom-10 select-none text-[clamp(9rem,6rem+12vw,17rem)] font-extrabold leading-none text-bone/[0.06] transition-[transform,color] duration-700 group-hover:-translate-y-4 group-hover:text-signal/25">{g}</span>
-              <span className="relative">
-                <span className="block text-xl font-bold tracking-tight sm:text-2xl">{name}</span>
-                <span className="mt-1 block font-mono text-xs text-muted-foreground">{sub}</span>
-              </span>
-            </button>
-          ))}
-        </div>
+        <StudyOrbit />
+
       </section>
 
       {/* Exam marquee */}

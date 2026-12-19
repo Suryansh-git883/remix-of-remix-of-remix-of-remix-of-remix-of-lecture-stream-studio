@@ -335,7 +335,51 @@
   }
 }
 
+.study-orbit {
+  background-image: radial-gradient(ellipse at 80% 50%, color-mix(in oklch, var(--signal) 6%, transparent), transparent 65%);
+}
+.orbit-halo {
+  position: absolute;
+  inset: 12% 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklch, var(--signal) 14%, transparent), transparent 70%);
+}
+.orbit-ring, .orbit-track {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.orbit-ring { border: 1px solid var(--line-strong); }
+.orbit-ring-inner { width: 47%; border-style: dashed; }
+.orbit-ring-outer { transform: translate(-50%, -50%) scaleY(0.8) rotate(-25deg); }
+.orbit-track { animation: study-orbit-spin 24s linear infinite; }
+.orbit-track-reverse { width: 47%; animation-direction: reverse; animation-duration: 18s; }
+.orbit-particle {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 15px var(--signal);
+}
+.orbit-card { animation: study-orbit-float 6s ease-in-out infinite; box-shadow: var(--shadow-card); }
+.orbit-core { box-shadow: var(--shadow-signal); }
+.study-orbit[data-paused="true"] :is(.orbit-track, .orbit-card) { animation-play-state: paused; }
+@keyframes study-orbit-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes study-orbit-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-12px) rotate(2deg); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .study-orbit :is(.orbit-track, .orbit-card) { animation: none !important; }
   *,
   *::before,
   *::after {

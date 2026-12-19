@@ -10,7 +10,7 @@ import { qualityLabel, sortLevels, type QualityLevel } from "@/av/lib/quality";
 import { recoverHls, streamFormat } from "@/av/lib/playback";
 import {
   AlertTriangle, Loader2, Play, RefreshCw, Volume2, Volume1, VolumeX, Maximize, Minimize, Pause, ArrowLeft, Settings,
-  RotateCcw, RotateCw, PictureInPicture2, Presentation, X, Check, ChevronRight, ChevronLeft, Gauge, Layers, Download, Keyboard,
+  RotateCcw, RotateCw, PictureInPicture2, Presentation, X, Check, ChevronRight, ChevronLeft, Gauge, Layers, Download,
 } from "lucide-react";
 
 // Copy the signed-URL query (Policy/Signature/Key-Pair-Id) onto every playlist/chunk request, like aryavidya.cc
@@ -458,7 +458,6 @@ export function PlayerPage() {
   const [viewing, setViewing] = useState<NoteFile | null>(null);
   const [flash, setFlash] = useState<{ key: number; text: string; icon?: string } | null>(null);
   const [hover, setHover] = useState<{ x: number; t: number } | null>(null);
-  const [helpOpen, setHelpOpen] = useState(false);
   const hideTimer = useRef<number | null>(null);
   const seekRef = useRef<HTMLDivElement | null>(null);
   const resumeKey = `av:pos:${params.video_id}`;
@@ -681,8 +680,7 @@ export function PlayerPage() {
         case "s": case "S": setPanel((x) => !x); break;
         case ">": case ".": { const i = SPEEDS.indexOf(v.playbackRate); const r = SPEEDS[Math.min(SPEEDS.length - 1, (i < 0 ? 2 : i) + 1)]; changeRate(r); showFlash(`${r}×`); break; }
         case "<": case ",": { const i = SPEEDS.indexOf(v.playbackRate); const r = SPEEDS[Math.max(0, (i < 0 ? 2 : i) - 1)]; changeRate(r); showFlash(`${r}×`); break; }
-        case "?": setHelpOpen((x) => !x); break;
-        case "Escape": setMenu(null); setHelpOpen(false); setViewing(null); break;
+        case "Escape": setMenu(null); setViewing(null); break;
         default:
           if (/^[0-9]$/.test(e.key) && v.duration) { v.currentTime = (Number(e.key) / 10) * v.duration; poke(); }
       }
@@ -753,11 +751,6 @@ export function PlayerPage() {
           <p className="text-eyebrow text-muted-foreground">{config?.is_live ? <span className="text-signal">● Live class</span> : "Lecture"}</p>
           <h1 className="mt-1 truncate text-[15px] font-semibold tracking-tight sm:text-base">{params.title}</h1>
         </div>
-        {status === "ready" && !youtubeId && (
-          <button onClick={() => setHelpOpen(true)} className="hidden h-10 items-center gap-2 rounded-full px-4 text-sm text-muted-foreground hairline transition hover:bg-surface-3 hover:text-bone md:inline-flex">
-            <Keyboard className="h-4 w-4" /> Shortcuts
-          </button>
-        )}
         {hasSlides && (
           <button onClick={() => setPanel((x) => !x)} aria-pressed={panel} className={`inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition ${panel ? "bg-bone text-ink" : "hairline text-bone hover:bg-surface-3"}`}>
             <Presentation className="h-4 w-4" /> <span className="hidden sm:inline">Slides</span><span className="font-mono text-[11px] opacity-60">{slides!.length}</span>
@@ -953,7 +946,6 @@ export function PlayerPage() {
       </div>
 
       {viewing && <SlideViewer file={viewing} onClose={() => setViewing(null)} />}
-      {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
     </div>
   );
 }
@@ -1097,24 +1089,3 @@ function SlideViewer({ file, onClose }: { file: NoteFile; onClose: () => void })
   );
 }
 
-function ShortcutHelp({ onClose }: { onClose: () => void }) {
-  const rows = [["Space / K", "Play or pause"], ["← / J", "Back 10 seconds"], ["→ / L", "Forward 10 seconds"], ["↑ ↓", "Volume"], ["M", "Mute"], ["F", "Full screen"], ["P", "Picture in picture"], ["S", "Show or hide slides"], ["< >", "Slower / faster"], ["0–9", "Jump to 0–90%"]];
-  return (
-    <div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={onClose} className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-sm" style={{ animation: "av-fade 200ms both" }}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl bg-surface p-6 hairline" style={{ animation: "av-pop 350ms var(--ease-out-expo) both" }}>
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-title">Keyboard shortcuts</h2>
-          <button onClick={onClose} autoFocus aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full hairline hover:bg-surface-3"><X className="h-4 w-4" /></button>
-        </div>
-        <dl className="divide-y divide-line">
-          {rows.map(([k, d]) => (
-            <div key={k} className="flex items-center justify-between py-2.5 text-sm">
-              <dt className="text-bone-2">{d}</dt>
-              <dd><kbd className="rounded-md bg-surface-3 px-2 py-1 font-mono text-[11px] text-bone">{k}</kbd></dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </div>
-  );
-}

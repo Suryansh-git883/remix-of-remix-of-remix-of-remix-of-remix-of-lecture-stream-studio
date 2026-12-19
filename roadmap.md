@@ -20,3 +20,4 @@
 - [x] Correct misleading unavailable-file states across notes, practice sheets, bulk downloads and lecture material; 20 focused tests pass and all four flows checked in the browser with simulated responses. Actual missing file downloads are not restored.
 - [ ] Restore actual missing file links — waiting for valid links from the source for the requested batch; its schedule response currently contains empty storage keys.
 - [x] Main-admin "select all batches" for keys, security headers and browser anti-copy guard; 84 tests pass, checked in the browser.
+- [x] Remove player shortcut help and replace home subject tiles with a learning-orbit animation; desktop, phone layout, pause/resume and reduced motion checked in the browser with simulated access; six player regression tests pass.
